@@ -11,7 +11,7 @@ import per.example.filmlerapplication_ornek.Yonetmenler;
 
 public class FilmlerDao {
 
-    public ArrayList<Filmler> tumFilmlerByKategoriID(DBConnection dbc, int kategori_id){
+   /* public ArrayList<Filmler> tumFilmlerByKategoriID(DBConnection dbc, int kategori_id) {
 
         ArrayList<Filmler> filmlerArrayList = new ArrayList<>();
         SQLiteDatabase db = dbc.getWritableDatabase();
@@ -19,13 +19,13 @@ public class FilmlerDao {
                 "filmler.kategori_id = kategoriler.kategori_id " +
                 "AND filmler.yonetmen_id = yonetmenler.yonetmen_id AND filmler.kategori_id=" + kategori_id, null);
 
-        while (c.moveToNext()){
+        while (c.moveToNext()) {
 
             Yonetmenler y = new Yonetmenler(c.getInt(c.getColumnIndexOrThrow("yonetmen_id"))
-                    ,c.getString(c.getColumnIndexOrThrow("yonetmen_ad")));
+                    , c.getString(c.getColumnIndexOrThrow("yonetmen_ad")));
 
             Kategoriler k = new Kategoriler(c.getInt(c.getColumnIndexOrThrow("kategori_id"))
-                    ,c.getString(c.getColumnIndexOrThrow("kategori_ad")));
+                    , c.getString(c.getColumnIndexOrThrow("kategori_ad")));
 
             Filmler f = new Filmler(c.getInt(c.getColumnIndexOrThrow("film_id"))
                     , c.getString(c.getColumnIndexOrThrow("film_ad"))
@@ -36,5 +36,6 @@ public class FilmlerDao {
         }
 
         return filmlerArrayList;
-     }
+    }
+    */
 }

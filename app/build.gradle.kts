@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -33,6 +34,8 @@ android {
 }
 
 dependencies {
+    //* FIREBASE Realtime DB ile ilgili kütüphaneler
+    implementation("com.google.firebase:firebase-database:23.0.0")
     implementation("com.squareup.okhttp3:logging-interceptor:5.5.0")
 
     //* RETROFIT ile ilgili kütüphaneler

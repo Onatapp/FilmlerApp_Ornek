@@ -19,7 +19,7 @@ public class KategoriDao {
 
         while (c.moveToNext()) {
             Kategoriler ktg = new Kategoriler(
-                    c.getInt(c.getColumnIndexOrThrow("kategori_id"))
+                    c.getString(c.getColumnIndexOrThrow("kategori_id"))
                     , c.getString(c.getColumnIndexOrThrow("kategori_ad")));
             kategorilerArrayList.add(ktg);
         }

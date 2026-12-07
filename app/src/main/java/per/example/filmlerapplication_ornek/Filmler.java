@@ -8,7 +8,7 @@ import java.io.Serializable;
 public class Filmler implements Serializable {
     @SerializedName("film_id")
     @Expose
-    private int film_id;
+    private String film_id;
     @SerializedName("film_ad")
     @Expose
     private String film_ad;
@@ -23,79 +23,77 @@ public class Filmler implements Serializable {
     private String film_aciklama;
     @SerializedName("kategoriler")
     @Expose
-    private Kategoriler kategori;
+    private String kategori_ad;
     @SerializedName("yonetmenler")
     @Expose
-    private Yonetmenler yonetmen;
+    private String yonetmen_ad;
 
     public Filmler() {
     }
 
-    public Filmler(int filmId, String filmAd, int filmYil, String filmResim,
-                   String filmAciklama, Kategoriler kategori, Yonetmenler yonetmen) {
-        super();
-        this.film_id = filmId;
-        this.film_ad = filmAd;
-        this.film_yil = filmYil;
-        this.film_resim = filmResim;
-        this.film_aciklama = filmAciklama;
-        this.kategori = kategori;
-        this.yonetmen = yonetmen;
+    public Filmler(String film_id, String film_ad, int film_yil, String film_resim, String film_aciklama, String kategori_ad, String yonetmen_ad) {
+        this.film_id = film_id;
+        this.film_ad = film_ad;
+        this.film_yil = film_yil;
+        this.film_resim = film_resim;
+        this.film_aciklama = film_aciklama;
+        this.kategori_ad = kategori_ad;
+        this.yonetmen_ad = yonetmen_ad;
     }
 
-    public int getFilm_id() {
+    public String getFilm_id() {
         return film_id;
     }
 
-    public void setFilm_id(int film_id) {
+    public void setFilm_id(String film_id) {
         this.film_id = film_id;
     }
 
-    public String getFilm_Ad() {
+    public String getFilm_ad() {
         return film_ad;
     }
 
-    public void setFilm_Ad(String film_Ad) {
-        this.film_ad = film_Ad;
+    public void setFilm_ad(String film_ad) {
+        this.film_ad = film_ad;
     }
 
-    public int getFilmYil() {
+    public int getFilm_yil() {
         return film_yil;
     }
 
-    public void setFilmYil(int filmYil) {
-        this.film_yil = filmYil;
+    public void setFilm_yil(int film_yil) {
+        this.film_yil = film_yil;
     }
 
-    public String getFilmResim() {
+    public String getFilm_resim() {
         return film_resim;
     }
 
-    public void setFilmResim(String filmResim) {
-        this.film_resim = filmResim;
+    public void setFilm_resim(String film_resim) {
+        this.film_resim = film_resim;
     }
 
-    public String getFilmAciklama() {
+    public String getFilm_aciklama() {
         return film_aciklama;
     }
 
-    public void setFilmAciklama(String filmAciklama) {
-        this.film_aciklama = filmAciklama;
+    public void setFilm_aciklama(String film_aciklama) {
+        this.film_aciklama = film_aciklama;
     }
 
-    public Kategoriler getKategori() {
-        return kategori;
+    public String getKategori_ad() {
+        return kategori_ad;
     }
 
-    public void setKategori(Kategoriler kategori) {
-        this.kategori = kategori;
+    public void setKategori_ad(String kategori_ad) {
+        this.kategori_ad = kategori_ad;
     }
 
-    public Yonetmenler getYonetmen() {
-        return yonetmen;
+    public String getYonetmen_ad() {
+        return yonetmen_ad;
     }
 
-    public void setYonetmen(Yonetmenler yonetmen) {
-        this.yonetmen = yonetmen;
+    public void setYonetmen_ad(String yonetmen_ad) {
+        this.yonetmen_ad = yonetmen_ad;
     }
 }

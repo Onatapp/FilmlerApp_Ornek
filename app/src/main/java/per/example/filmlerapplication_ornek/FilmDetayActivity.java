@@ -22,23 +22,18 @@ public class FilmDetayActivity extends AppCompatActivity {
 
         film = (Filmler) getIntent().getSerializableExtra("filmBilgi");
 
-        bind.txtFilmAd.setText(film.getFilm_Ad());
-        bind.txtFilmYil.setText(String.valueOf(film.getFilmYil()));
-
-        if (film.getYonetmen() != null) {
-            bind.txtFilmYonetmen.setText("Yönetmen: " + film.getYonetmen().getYonetmen_ad());
-        } else {
-            bind.txtFilmYonetmen.setText("Yönetmen: Bilinmiyor!");
-        }
+        bind.txtFilmAd.setText(film.getFilm_ad());
+        bind.txtFilmYil.setText(String.valueOf(film.getFilm_yil()));
+        bind.txtFilmYonetmen.setText(film.getYonetmen_ad());
 
         //* Picasso kütüphanesiyle dinamik şekilde online veritabanından resim yükleme yöntemi.
-        String url = "https://restfuldb.onatsomer.com/webservices-site/images/" + film.getFilmResim();
+        String url = "https://restfuldb.onatsomer.com/webservices-site/images/" + film.getFilm_resim();
         Picasso.get().load(url).resize(800, 1080).into(bind.imgDetayResim);
 
         if (TextUtils.isEmpty(bind.txtFilmAciklama.toString())) {
             bind.txtFilmAciklama.setText("Film Açıklaması Bulunamadı.");
         } else {
-            bind.txtFilmAciklama.setText(film.getFilmAciklama());
+            bind.txtFilmAciklama.setText(film.getFilm_aciklama());
         }
     }
 }

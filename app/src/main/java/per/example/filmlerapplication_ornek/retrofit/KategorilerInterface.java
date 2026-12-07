@@ -17,6 +17,6 @@ public interface KategorilerInterface {
 
     @POST("/filmler/update_kategori.php")
     @FormUrlEncoded
-    Call<CrudCevap> kategoriGuncelle(@Field("kategori_id") int kategori_id
+    Call<CrudCevap> kategoriGuncelle(@Field("kategori_id") String kategori_id
             , @Field("kategori_ad") String kategori_ad);
 }

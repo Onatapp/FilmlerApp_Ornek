@@ -1,12 +1,19 @@
 package per.example.filmlerapplication_ornek;
 
 import android.content.DialogInterface;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -21,8 +28,15 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -48,6 +62,8 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding bind;
     private KategoriAdapter adapter;
     private KategorilerInterface kategorilerInterface;
+    private FirebaseDatabase database;
+    private DatabaseReference myRefCategory, myRefMovie;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +74,10 @@ public class MainActivity extends AppCompatActivity {
         setSupportActionBar(bind.toolbar);
         // dbc = new DBConnection(this);
 
+        //* Firebase DB ile ilk bağlantı sağlanıyor.
+        database = FirebaseDatabase.getInstance();
+        myRefCategory = database.getReference("kategoriler");
+        myRefMovie = database.getReference("filmler");
 
         bind.kategoriRv.setHasFixedSize(true);
         bind.kategoriRv.setLayoutManager(new StaggeredGridLayoutManager(1, StaggeredGridLayoutManager.HORIZONTAL));
@@ -66,7 +86,113 @@ public class MainActivity extends AppCompatActivity {
         kategorilerArrayList = new ArrayList<>();
         adapter = new KategoriAdapter(this, kategorilerArrayList);
         bind.kategoriRv.setAdapter(adapter);
-        categoryListRetrofit();
+
+        categoryListFirebase();
+    }
+
+    /**
+     * Kategori kaydetme işlemi yapılıyor - FIREBASE DB ile
+     */
+    public void categorySaveFirebase(){
+
+        View v = LayoutInflater.from(MainActivity.this).inflate(R.layout.alert_view_design, null);
+        TextInputEditText editKategoriAd = v.findViewById(R.id.editTxtKategoriAd);
+        TextInputLayout txtLayoutKategoriAd = v.findViewById(R.id.inputLytKategoriAd);
+
+        AlertDialog.Builder ad = new AlertDialog.Builder(this);
+        ad.setTitle("Kategori Ekle");
+        ad.setIcon(R.drawable.rounded_add_icon24);
+        ad.setView(v);
+
+        try {
+            ad.setPositiveButton("Kaydet", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int i) {
+
+                    String categoryName = editKategoriAd.getText().toString().trim();
+
+                    if (editKategoriAd.getText().toString().isEmpty()){
+
+                        txtLayoutKategoriAd.setError("Lütfen kategori ismi giriniz.");
+                    } else {
+
+                        Kategoriler kategori = new Kategoriler("", categoryName);
+                        myRefCategory.push().setValue(kategori);
+
+                        Snackbar.make(v, "Kategori Başarıyla Kaydedildi", Snackbar.LENGTH_LONG).show();
+                        adapter.notifyDataSetChanged();
+                    }
+                }
+            });
+            ad.setNegativeButton("Vazgeç", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int i) {
+                }
+            }).create().show();
+
+        } catch (Exception e){
+            Log.e("Kategori Kaydetme HATA", "Firebase ile kategori kaydetme işleminde hata! #1013 - " + e.getMessage().toString());
+        }
+    }
+
+    /**
+     * Film kaydetme işlemi yapılıyor - FIREBASE DB ile
+     * Daha sonra tamamlanacak...
+     */
+    public void movieSaveFirebase(){
+
+        BottomSheetDialog bottomSheet = new BottomSheetDialog(this);
+        bottomSheet.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View v = LayoutInflater.from(MainActivity.this).inflate(R.layout.bottom_sheet, null);
+        bottomSheet.setContentView(v);
+        bottomSheet.getWindow().setGravity(Gravity.BOTTOM);
+        bottomSheet.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        bottomSheet.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        TextInputEditText editTxt_MovieName = v.findViewById(R.id.editTxtMovieName);
+        TextInputEditText txtLayout_MovieName = v.findViewById(R.id.txtLayoutMovieName);
+        TextInputEditText editTxt_MovieYear = v.findViewById(R.id.editTxtMovieYear);
+        TextInputEditText txtLayout_MovieYear = v.findViewById(R.id.txtLayoutMovieYear);
+        TextInputEditText editTxt_Movieimg = v.findViewById(R.id.editTxtMovieimg);
+        TextInputEditText txtLayout_Movieimg = v.findViewById(R.id.txtLayoutMovieimg);
+        TextInputEditText editTxt_MovieDesc = v.findViewById(R.id.editTxtMovieDesc);
+        TextInputEditText txtLayout_MovieDesc = v.findViewById(R.id.txtLayoutMovieDesc);
+        Button btnKaydet = v.findViewById(R.id.btnKaydet);
+
+        btnKaydet.setOnClickListener(view -> {
+
+
+        });
+    }
+
+    /**
+     * Kayıtlı kategorileri listeleme işlemi yapılıyor - FIREBASE DB ile
+     */
+    public void categoryListFirebase() {
+
+        myRefCategory.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+
+                kategorilerArrayList.clear();
+
+                for (DataSnapshot d : snapshot.getChildren()) {
+
+                    Kategoriler kategori = d.getValue(Kategoriler.class);
+                    kategori.setKategori_id(d.getKey());
+
+                    kategorilerArrayList.add(kategori);
+                }
+
+                adapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+                Log.e("FIREBASE LİSTELEME HATA", "Firebase'den veriler listelenirken hata oluştu." + error);
+            }
+        });
     }
 
     /**
@@ -94,7 +220,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
-        } catch (Exception e){
+        } catch (Exception e) {
 
             Log.e("Retrofit - Kategoriler Yüklenemedi!", "#1008 | " + e.getMessage().toString());
         }
@@ -125,8 +251,8 @@ public class MainActivity extends AppCompatActivity {
                         int kategori_ID = k.getInt("kategori_id");
                         String kategori_Ad = k.getString("kategori_Ad");
 
-                        Kategoriler kategori = new Kategoriler(kategori_ID, kategori_Ad);
-                        kategorilerArrayList.add(kategori);
+                       // Kategoriler kategori = new Kategoriler(kategori_ID, kategori_Ad);
+                       // kategorilerArrayList.add(kategori);
                     }
 
                     adapter = new KategoriAdapter(MainActivity.this, kategorilerArrayList);
@@ -207,6 +333,7 @@ public class MainActivity extends AppCompatActivity {
 
     /**
      * Toolbar üzerine harici MENÜ tasarımı oluşturarak içerisine inflate (import) etme.
+     *
      * @param menu
      * @return
      */
@@ -219,6 +346,7 @@ public class MainActivity extends AppCompatActivity {
 
     /**
      * Toolbar üzerine yerleştirilen KATEGORİ EKLEME seçeneğinin tıklanma olayı.
+     *
      * @param item
      * @return
      */
@@ -227,7 +355,9 @@ public class MainActivity extends AppCompatActivity {
 
         if (item.getItemId() == R.id.action_categoryMultiOpt) {
 
-            kategoriEkleVolley();
+            categorySaveFirebase();
+        } else if (item.getItemId() == R.id.action_movieAdd) {
+
         }
         return super.onOptionsItemSelected(item);
     }

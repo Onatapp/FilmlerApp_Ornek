@@ -4,6 +4,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -21,8 +22,15 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.Query;
+import com.google.firebase.database.ValueEventListener;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -49,6 +57,8 @@ public class FilmlerActivity extends AppCompatActivity {
     private ActivityFilmlerBinding bind;
     private FilmlerInterface filmlerInterface;
     private KategorilerInterface kategorilerInterface;
+    private FirebaseDatabase database;
+    private DatabaseReference myRefFilmler, myRefCategory;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +68,10 @@ public class FilmlerActivity extends AppCompatActivity {
 
         // dbc = new DBConnection(this);
         filmlerInterface = ApiUtils.getFilmlerInterface();
+
+        database = FirebaseDatabase.getInstance();
+        myRefFilmler = database.getReference("filmler");
+        myRefCategory = database.getReference("kategoriler");
 
         kategori = (Kategoriler) getIntent().getSerializableExtra("kategoriNesne");
 
@@ -74,7 +88,78 @@ public class FilmlerActivity extends AppCompatActivity {
         adapter = new FilmlerAdapter(this, filmlerArrayList);
         bind.filmlerRv.setAdapter(adapter);
 
-        moviesListRetrofit(kategori.getKategori_id());
+        filmGetirbyKategoriAd();
+    }
+
+    /**
+     * Kategori güncelleme işlemi - FIREBASE DB ile
+     * @param categoryID
+     */
+    void categoryUpdate(String categoryID){
+
+        View v = LayoutInflater.from(this).inflate(R.layout.alert_view_design, null);
+        TextInputEditText editCategoryAd = v.findViewById(R.id.editTxtKategoriAd);
+
+        AlertDialog.Builder ad = new AlertDialog.Builder(this);
+        ad.setTitle("Kategori Güncelle");
+        ad.setIcon(R.drawable.rounded_refreshicon_24);
+        ad.setView(v);
+
+        try {
+
+            ad.setPositiveButton("Güncelle", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int i) {
+
+                    String categoryName = editCategoryAd.getText().toString().trim();
+
+                    myRefCategory.child(categoryID).child("kategori_ad").setValue(categoryName);
+
+                    Snackbar.make(v, "Kategori başarıyla güncellendi.", Snackbar.LENGTH_LONG).show();
+                    startActivity(new Intent(FilmlerActivity.this, MainActivity.class));
+                    adapter.notifyDataSetChanged();
+                    finish();
+                }
+            });
+            ad.setNegativeButton("Vazgeç", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int i) {
+                }
+            }).create().show();
+        } catch (Exception e){
+
+            Log.e("Kategori Güncelleme HATA", "Firebase ile kategori güncelleme işleminde hata! #1014 - " + e.getMessage().toString());
+        }
+    }
+
+    /**
+     * Kategoriye göre Filmleri listeleme işlemi yapılıyor - FIREBASE DB ile
+     */
+    public void filmGetirbyKategoriAd() {
+
+        Query q = myRefFilmler.orderByChild("kategori_ad").equalTo(kategori.getKategori_ad());
+
+        q.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+
+                filmlerArrayList.clear();
+
+                for (DataSnapshot d : snapshot.getChildren()) {
+
+                    Filmler film = d.getValue(Filmler.class);
+                    film.setFilm_id(d.getKey());
+
+                    filmlerArrayList.add(film);
+                }
+
+                adapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        });
     }
 
     /**
@@ -107,6 +192,9 @@ public class FilmlerActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Kategori güncelleme işlemi - RETROFIT kullanarak
+     */
     void kategoriUpdateRetrofit() {
         /*
         BURADA SORUN VAR: Başarılı çalışıyor ancak DB'de değiştirilen kategori güncellenmiyor.
@@ -120,9 +208,9 @@ public class FilmlerActivity extends AppCompatActivity {
 
             AlertDialog.Builder ad = new AlertDialog.Builder(this);
             ad.setTitle("Kategori Güncelleme - " + kategori.getKategori_ad());
-            ad.setMessage("Kategori ID: " + kategori.kategori_id);
             ad.setView(v);
-            editKategoriAd.setText(kategori.kategori_ad);
+
+            editKategoriAd.setText(String.valueOf(kategori.getKategori_ad()));
             String kategoriAd = editKategoriAd.getText().toString().trim();
 
             ad.setPositiveButton("Kaydet", new DialogInterface.OnClickListener() {
@@ -133,6 +221,7 @@ public class FilmlerActivity extends AppCompatActivity {
                         @Override
                         public void onResponse(Call<CrudCevap> call, retrofit2.Response<CrudCevap> response) {
 
+                            Log.e("Güncelleme BAŞARILI", "Retrofit ile kategori başarıyla güncellendi.");
                             startActivity(new Intent(FilmlerActivity.this, MainActivity.class));
                             finish();
                             Toast.makeText(FilmlerActivity.this, "Kategori Başarıyla Güncellendi.", Toast.LENGTH_LONG).show();
@@ -187,7 +276,7 @@ public class FilmlerActivity extends AppCompatActivity {
                         String filmAciklama = flm.getString("film_Aciklama");
 
                         JSONObject ktg = flm.getJSONObject("kategori");
-                        int kategoriID = ktg.getInt("kategori_id");
+                        String kategoriID = ktg.getString("kategori_id");
                         String kategoriAd = ktg.getString("kategori_Ad");
 
                         JSONObject ytm = flm.getJSONObject("yonetmen");
@@ -196,8 +285,8 @@ public class FilmlerActivity extends AppCompatActivity {
 
                         Yonetmenler yonetmen = new Yonetmenler(yonetmenID, yonetmenAd);
                         Kategoriler kategori = new Kategoriler(kategoriID, kategoriAd);
-                        Filmler film = new Filmler(filmID, filmAd, filmYil, filmResim, filmAciklama, kategori, yonetmen);
-                        filmlerArrayList.add(film);
+                        // Filmler film = new Filmler(filmID, filmAd, filmYil, filmResim, filmAciklama, kategori, yonetmen);
+                        // filmlerArrayList.add(film);
                     }
 
                     adapter = new FilmlerAdapter(FilmlerActivity.this, filmlerArrayList);
@@ -378,11 +467,11 @@ public class FilmlerActivity extends AppCompatActivity {
 
         if (item.getItemId() == R.id.action_categoryMultiOpt) {
 
-            kategoriUpdateRetrofit();
+            categoryUpdate(kategori.getKategori_id());
 
         } else if (item.getItemId() == R.id.action_categoryDelete) {
 
-            kategoriSil(kategori.getKategori_id());
+            kategoriSil(Integer.parseInt(kategori.getKategori_id()));
         }
         return super.onOptionsItemSelected(item);
     }

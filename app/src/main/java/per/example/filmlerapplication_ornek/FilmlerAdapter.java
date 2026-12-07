@@ -52,21 +52,18 @@ public class FilmlerAdapter extends RecyclerView.Adapter<FilmlerAdapter.filmCard
     public void onBindViewHolder(@NonNull filmCardTasarimTutucu holder, int position) {
 
         final Filmler film = filmlerList.get(position);
-        holder.txtFilmBaslik.setText(film.getFilm_Ad());
+        holder.txtFilmBaslik.setText(film.getFilm_ad());
 
         //** Statik olarak veritabanından uygulamaya resim yüklemek için bir yöntem.
         // holder.imgFilmResim.setImageResource(context.getResources().getIdentifier(film.getFilm_Resim(), "drawable", context.getPackageName()));
 
         //** Picasso kütüphanesiyle dinamik olarak online veritabanından resim yükleme yöntemi.
-        String url = "https://restfuldb.onatsomer.com/webservices-site/images/" + film.getFilmResim();
+        String url = "https://restfuldb.onatsomer.com/webservices-site/images/" + film.getFilm_resim();
         Picasso.get().load(url).resize(800, 1080).into(holder.imgFilmResim);
 
         holder.cardView_Film.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
-                Log.e("DEBUG ERROR 1", "Yönetmen boş mu? - " + (film.getYonetmen() == null));
-                Log.e("DEBUG ERROR 2", "Kategori boş mu? - " + (film.getKategori() == null));
 
                 Intent intent = new Intent(context, FilmDetayActivity.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

@@ -6,6 +6,8 @@
         android:id="@+id/action_categoryMultiOpt"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:icon="@drawable/rounded_add_icon24"
-        app:showAsAction="always|collapseActionView" />
+        android:title="Yeni Kategori Ekle" />
+    <item
+        android:id="@+id/action_movieAdd"
+        android:title="Yeni Film Ekle" />
 </menu>

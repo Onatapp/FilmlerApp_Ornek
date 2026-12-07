@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="60dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center|top"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/rounded_remove_24" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/textView2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|top"
+            android:padding="8dp"
+            android:layout_marginTop="0dp"
+            android:text="Yeni Film Kaydet"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/txtLayoutMovieName"
+            android:layout_width="280dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|top"
+            android:layout_marginTop="24dp"
+            android:textColorHint="#9E9E9E">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editTxtMovieName"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:hint="Film Adı:"
+                android:inputType="text"
+                android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/txtLayoutMovieYear"
+            android:layout_width="280dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|top"
+            android:layout_marginTop="24dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editTxtMovieYear"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:hint="Film Yılı:"
+                android:inputType="number"
+                android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/txtLayoutMovieimg"
+            android:layout_width="280dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|top"
+            android:layout_marginTop="24dp"
+            app:helperText="Örnek: dosya_adi.png/.jpg/.jpeg">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editTxtMovieimg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:hint="Filmin Afişi:"
+                android:inputType="text"
+                android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/txtLayoutMovieDesc"
+            android:layout_width="280dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|top"
+            android:layout_marginTop="24dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editTxtMovieDesc"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:hint="Film Açıklaması:"
+                android:inputType="text|textMultiLine" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <Button
+            android:id="@+id/btnKaydet"
+            android:layout_width="280dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|top"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="18dp"
+            android:backgroundTint="@color/primaryColor"
+            android:text="Kaydet"
+            android:textColor="@color/white"
+            app:rippleColor="#6E81E9" />
+    </LinearLayout>
+</LinearLayout>
